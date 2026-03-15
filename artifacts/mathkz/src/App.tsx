@@ -12,14 +12,16 @@ import GraphViewer from "@/pages/GraphViewer";
 import Geometry3D from "@/pages/Geometry3D";
 import Tutoring from "@/pages/Tutoring";
 import Community from "@/pages/Community";
+import Calculators from "@/pages/Calculators";
+import DailyTest from "@/pages/DailyTest";
+import FormulaTables from "@/pages/FormulaTables";
+import Friends from "@/pages/Friends";
+import ExamPrep from "@/pages/ExamPrep";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: {
-      retry: false, // Prevent infinite retries on auth endpoints
-      refetchOnWindowFocus: false,
-    },
+    queries: { retry: false, refetchOnWindowFocus: false },
   },
 });
 
@@ -32,14 +34,16 @@ function Router() {
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/dev-dashboard" component={DeveloperDashboard} />
         <Route path="/grades" component={Grades} />
+        <Route path="/grades/:gradeId/:topic" component={Grades} />
         <Route path="/graph" component={GraphViewer} />
         <Route path="/geometry" component={Geometry3D} />
+        <Route path="/calculators" component={Calculators} />
+        <Route path="/daily-test" component={DailyTest} />
+        <Route path="/formulas" component={FormulaTables} />
+        <Route path="/friends" component={Friends} />
+        <Route path="/exam-prep" component={ExamPrep} />
         <Route path="/tutoring" component={Tutoring} />
         <Route path="/community" component={Community} />
-        {/* Placeholder routes mapped to home/grades for seamless experience if clicked */}
-        <Route path="/exam-prep" component={Grades} /> 
-        <Route path="/grades/:gradeId/:topic" component={Grades} />
-        
         <Route component={NotFound} />
       </Switch>
     </Layout>
