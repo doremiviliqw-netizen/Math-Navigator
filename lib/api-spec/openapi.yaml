@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MathKZ API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: progress
+    description: User progress tracking
+  - name: daily
+    description: Daily equations
+  - name: community
+    description: Community posts
+  - name: ai
+    description: AI features
+  - name: tutoring
+    description: Tutoring services
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,294 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (developer only)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserWithStats"
+  /users/{id}/progress:
+    get:
+      operationId: getUserProgress
+      tags: [progress]
+      summary: Get user progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+  /progress/complete-task:
+    post:
+      operationId: completeTask
+      tags: [progress]
+      summary: Mark a task as completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteTaskRequest"
+      responses:
+        "200":
+          description: Task completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+  /daily/equation:
+    get:
+      operationId: getDailyEquation
+      tags: [daily]
+      summary: Get today's daily equation
+      responses:
+        "200":
+          description: Daily equation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyEquation"
+  /daily/solve:
+    post:
+      operationId: solveDailyEquation
+      tags: [daily]
+      summary: Submit solution to daily equation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolveDailyRequest"
+      responses:
+        "200":
+          description: Solution result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolveResult"
+  /community/posts:
+    get:
+      operationId: getCommunityPosts
+      tags: [community]
+      summary: Get community posts
+      responses:
+        "200":
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityPost"
+    post:
+      operationId: createCommunityPost
+      tags: [community]
+      summary: Create a community post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+      responses:
+        "201":
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPost"
+  /community/posts/{id}/like:
+    post:
+      operationId: likePost
+      tags: [community]
+      summary: Like a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post liked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Chat with AI math tutor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatRequest"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChatResponse"
+  /ai/solve-image:
+    post:
+      operationId: solveImageTask
+      tags: [ai]
+      summary: Solve math problem from image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolveImageRequest"
+      responses:
+        "200":
+          description: Solution with steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSolutionResponse"
+  /tutoring/services:
+    get:
+      operationId: getTutoringServices
+      tags: [tutoring]
+      summary: Get available tutoring services
+      responses:
+        "200":
+          description: List of tutoring services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TutoringService"
+  /tutoring/book:
+    post:
+      operationId: bookTutoring
+      tags: [tutoring]
+      summary: Book a tutoring session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookTutoringRequest"
+      responses:
+        "201":
+          description: Session booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutoringBooking"
+  /stats/dashboard:
+    get:
+      operationId: getDeveloperStats
+      tags: [users]
+      summary: Get developer dashboard stats
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeveloperStats"
+
 components:
   schemas:
     HealthStatus:
@@ -33,4 +333,389 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        grade:
+          type: integer
+          minimum: 1
+          maximum: 11
+      required:
+        - username
+        - email
+        - password
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        grade:
+          type: integer
+          nullable: true
+        level:
+          type: integer
+        xp:
+          type: integer
+        isDeveloper:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - username
+        - email
+        - level
+        - xp
+        - isDeveloper
+        - createdAt
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+    UserWithStats:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        grade:
+          type: integer
+          nullable: true
+        level:
+          type: integer
+        xp:
+          type: integer
+        tasksCompleted:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - username
+        - email
+        - level
+        - xp
+        - tasksCompleted
+        - createdAt
+    UserProgress:
+      type: object
+      properties:
+        userId:
+          type: integer
+        level:
+          type: integer
+        xp:
+          type: integer
+        tasksCompleted:
+          type: integer
+        topicProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicProgress"
+        dailyStreak:
+          type: integer
+      required:
+        - userId
+        - level
+        - xp
+        - tasksCompleted
+        - topicProgress
+        - dailyStreak
+    TopicProgress:
+      type: object
+      properties:
+        topic:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+      required:
+        - topic
+        - completed
+        - total
+    CompleteTaskRequest:
+      type: object
+      properties:
+        taskType:
+          type: string
+        topicId:
+          type: string
+        xpReward:
+          type: integer
+      required:
+        - taskType
+        - topicId
+    DailyEquation:
+      type: object
+      properties:
+        id:
+          type: integer
+        equation:
+          type: string
+        difficulty:
+          type: string
+        xpReward:
+          type: integer
+        hint:
+          type: string
+        date:
+          type: string
+      required:
+        - id
+        - equation
+        - difficulty
+        - xpReward
+        - date
+    SolveDailyRequest:
+      type: object
+      properties:
+        equationId:
+          type: integer
+        answer:
+          type: string
+      required:
+        - equationId
+        - answer
+    SolveResult:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        message:
+          type: string
+        xpEarned:
+          type: integer
+        newLevel:
+          type: integer
+          nullable: true
+      required:
+        - correct
+        - message
+        - xpEarned
+    CommunityPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        authorName:
+          type: string
+        likes:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - content
+        - authorName
+        - likes
+        - tags
+        - createdAt
+    CreatePostRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - content
+    AiChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+      required:
+        - message
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+        content:
+          type: string
+      required:
+        - role
+        - content
+    AiChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+      required:
+        - response
+    SolveImageRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+        question:
+          type: string
+      required:
+        - imageBase64
+    AiSolutionResponse:
+      type: object
+      properties:
+        problem:
+          type: string
+        solution:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+      required:
+        - problem
+        - solution
+        - steps
+    TutoringService:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        pricePerHour:
+          type: integer
+        currency:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        tutorName:
+          type: string
+        rating:
+          type: number
+      required:
+        - id
+        - name
+        - description
+        - pricePerHour
+        - currency
+        - subjects
+        - tutorName
+        - rating
+    BookTutoringRequest:
+      type: object
+      properties:
+        serviceId:
+          type: integer
+        date:
+          type: string
+        duration:
+          type: integer
+        notes:
+          type: string
+      required:
+        - serviceId
+        - date
+        - duration
+    TutoringBooking:
+      type: object
+      properties:
+        id:
+          type: integer
+        serviceId:
+          type: integer
+        userId:
+          type: integer
+        date:
+          type: string
+        duration:
+          type: integer
+        totalPrice:
+          type: integer
+        status:
+          type: string
+      required:
+        - id
+        - serviceId
+        - userId
+        - date
+        - duration
+        - totalPrice
+        - status
+    DeveloperStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalTasksCompleted:
+          type: integer
+        activeToday:
+          type: integer
+        topUsers:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserWithStats"
+      required:
+        - totalUsers
+        - totalTasksCompleted
+        - activeToday
+        - topUsers

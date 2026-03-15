@@ -1,0 +1,28 @@
+packages:
+  "framer-motion": "For smooth page transitions and beautiful micro-interactions"
+  "zustand": "Lightweight global state management for language, auth, and AI chat state"
+  "three": "Required for 3D geometry models"
+  "@react-three/fiber": "React renderer for Three.js to display 3D geometry"
+  "@react-three/drei": "Useful helpers and controls for React Three Fiber"
+  "mathjs": "For parsing and evaluating math expressions in the calculator and grapher"
+  "katex": "For rendering LaTeX math formulas beautifully"
+  "react-katex": "React components for KaTeX"
+  "lucide-react": "Beautiful icons"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes in JS"
+
+images:
+  - path: "artifacts/mathkz/public/images/hero-bg.png"
+    description: "Deep space blue background with abstract glowing geometric shapes, subtle math symbols, and electric cyan and vibrant purple light leaks. Premium, dark, mysterious but educational."
+    aspect_ratio: "16:9"
+  - path: "artifacts/mathkz/public/images/ai-avatar.png"
+    description: "A cute, friendly, futuristic glowing robot avatar in deep purple and cyan colors, looking smart and helpful, transparent background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/mathkz/public/images/reward-badge.png"
+    description: "A stunning, shiny golden 3D star badge with a glowing purple aura around it, representing a high level achievement."
+    aspect_ratio: "1:1"
+
+notes:
+  - "The API is available at /api and is auto-generated in @workspace/api-client-react"
+  - "Using Zustand for global client-side state (language, UI toggles) to complement TanStack Query (server state)"
+  - "Using Framer Motion for high-end feel"
